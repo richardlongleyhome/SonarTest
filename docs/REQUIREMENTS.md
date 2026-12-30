@@ -14,9 +14,10 @@ direction is never completely accurate. The aim is an algorithm that can still w
 best fit across everything that could vary: its range, speed, heading and turns, relative to the submarine's own movement.
 That is both a mathematical problem and a conceptual one.
 
-The idea comes from a real project the owner worked on at Ferranti in the early 1990s. Limited by the processing power and
-knowledge available, it never reached satisfactory results, even after weeks of effort. This version was working within
-half a day.
+The idea comes from a real project the owner worked on at Ferranti in the early 1990s, which never reached satisfactory
+results, even after weeks of effort. The approach was similar: create an initial set of best fits, then refine them. But
+computers were slow, so each attempt took a long time to calculate. Partly because of that, it was hard to see why an idea
+for finding the best fits hadn't worked. This version was working within half a day.
 
 The original notes didn't expect every course to be found: "some margin or error is expected. The objective is to get this
 as small as possible."
