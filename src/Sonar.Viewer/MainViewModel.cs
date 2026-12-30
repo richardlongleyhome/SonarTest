@@ -12,6 +12,7 @@ namespace Sonar.Viewer;
 public sealed class MainViewModel : Observable
 {
     private readonly Workspace _files = new();
+    private readonly ScenarioLibrary _library;
     private readonly ObservableCollection<ScenarioRow> _rows = [];
     private CancellationTokenSource? _job;
     private string _status = "", _searchText = "", _sort = SortNumber;
@@ -26,6 +27,7 @@ public sealed class MainViewModel : Observable
 
     public MainViewModel()
     {
+        _library = new ScenarioLibrary(_files.Scenarios);
         View = (ListCollectionView)CollectionViewSource.GetDefaultView(_rows);
         View.Filter = o => o is ScenarioRow row && Filter.Matches(row.Scenario, row.Result);
     }
@@ -67,7 +69,8 @@ public sealed class MainViewModel : Observable
     /// <summary>A scenario the user has just made and has not yet chosen to keep.</summary>
     public ScenarioRow? Pending { get; private set; }
     public bool HasPending => Pending is not null;
-    public bool CanChangeSet => IsIdle && !HasPending;
+    /// <summary>False if the saved set could not be read, so that it cannot be overwritten.</summary>
+    public bool CanChangeSet => IsIdle && !HasPending && _library.CanSave;
     public string NextCustomId => CustomScenario.NextId(_rows.Select(r => r.Scenario));
     public bool CanAnalyse => IsIdle && _rows.Any(r => r.Result is null);
     public bool HasScenarios => _rows.Count > 0;
@@ -115,22 +118,23 @@ public sealed class MainViewModel : Observable
         try
         {
             Settings = TrackerSettings.LoadOrDefault(_files.Settings);
-            if (!File.Exists(_files.Scenarios))
+            Status = "Loading scenarios...";
+            var (scenarios, results) = await Task.Run(() =>
+            {
+                List<Scenario> s = _library.Load();
+                return (s, ResultCache.Load(_files.Results, Settings, s));
+            });
+            Fill(scenarios, results);
+            Notify(nameof(CanChangeSet));
+            if (scenarios.Count == 0)
             {
                 Status = "There are no scenarios yet. Choose New scenarios to create some.";
                 return;
             }
-            Status = "Loading scenarios...";
-            var (scenarios, results) = await Task.Run(() =>
-            {
-                List<Scenario> s = ScenarioStore.Load(_files.Scenarios);
-                return (s, ResultCache.Load(_files.Results, Settings, s));
-            });
-            Fill(scenarios, results);
         }
-        catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException)
+        catch (Exception e) when (e is IOException or InvalidDataException or JsonException or UnauthorizedAccessException)
         {
-            Status = $"The data files could not be read: {e.Message}";
+            Status = $"A data file could not be read, so nothing will be saved over it. Restore a backup or move it away, then reopen the app. {e.Message}";
             return;
         }
         await AnalyseAsync();
@@ -176,8 +180,7 @@ public sealed class MainViewModel : Observable
             {
                 List<Scenario> set = ScenarioGenerator.Extend(existing, seed, variations);
                 cancel.ThrowIfCancellationRequested();
-                if (File.Exists(_files.Scenarios)) File.Copy(_files.Scenarios, _files.PreviousScenarios, overwrite: true);
-                ScenarioStore.Save(_files.Scenarios, set);
+                _library.Save(set, _files.PreviousScenarios);
                 return set;
             });
             Fill(all, results);
@@ -210,7 +213,7 @@ public sealed class MainViewModel : Observable
         {
             Status = "Saving...";
             List<Scenario> all = _rows.Select(r => r.Scenario).ToList();
-            await Task.Run(() => ScenarioStore.Save(_files.Scenarios, all));
+            await Task.Run(() => _library.Save(all, _files.ScenariosBeforeKeep));
             string id = Pending.Scenario.Id;
             Pending = null;
             SaveResults();

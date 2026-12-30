@@ -19,6 +19,8 @@ public sealed class Workspace
 
     public string Scenarios => Path.Combine(_folder, "scenarios.json");
     public string PreviousScenarios => Path.Combine(_folder, "scenarios.previous.json");
+    /// <summary>The set before the last hand-made scenario was kept. Separate, so it never replaces the copy above.</summary>
+    public string ScenariosBeforeKeep => Path.Combine(_folder, "scenarios.before-keep.json");
     public string Settings => Path.Combine(_folder, "settings.json");
     public string PreviousSettings => Path.Combine(_folder, "settings.previous.json");
     public string TuningLog => Settings + ".log";
