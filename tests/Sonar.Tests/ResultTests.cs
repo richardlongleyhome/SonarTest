@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Sonar.Tests;
 
-public class PhaseThreeTests
+public class ResultTests
 {
     private static readonly List<Scenario> Few = ScenarioGenerator.Generate(seed: 7).Where((_, i) => i % 60 == 0).ToList();
     private static readonly TrackerSettings Settings = new();

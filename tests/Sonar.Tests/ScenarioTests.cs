@@ -3,7 +3,7 @@ using Xunit;
 
 namespace Sonar.Tests;
 
-public class PhaseOneTests
+public class ScenarioTests
 {
     private static readonly List<Scenario> Set = ScenarioGenerator.Generate(seed: 7);
 

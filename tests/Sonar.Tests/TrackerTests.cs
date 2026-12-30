@@ -4,7 +4,7 @@ using Xunit;
 
 namespace Sonar.Tests;
 
-public class PhaseTwoTests
+public class TrackerTests
 {
     private const int Duration = 1800, Interval = 10;
     private static readonly VesselPlan TurningSubmarine = new(0, 0, 60, 5, .05, [new Order(500, 120, 1), new Order(1100, -120, 1)]);
