@@ -1,4 +1,4 @@
-# Sonar simulation
+# Sonar Tracker simulation
 
 Estimates a ship's track from noisy sonar bearings alone (bearings-only target motion analysis).
 
