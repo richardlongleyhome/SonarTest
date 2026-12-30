@@ -7,7 +7,7 @@ namespace Sonar.Viewer;
 /// <summary>Starts the app, and deals with any error that nothing else has handled.</summary>
 public partial class App : Application
 {
-    private readonly HashSet<string> _shown = [];
+    private readonly HashSet<string> _seen = [];
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -20,11 +20,11 @@ public partial class App : Application
 
     private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
     {
-        bool logged = Log(e.Exception), running = MainWindow?.IsLoaded == true;
         e.Handled = true;
-        // An error while drawing can repeat many times a second, so each is only shown once.
-        if (_shown.Add(e.Exception.GetType() + e.Exception.StackTrace))
-            MessageBox.Show("Something went wrong." + (running ? " You can carry on, but if it keeps happening, reopen the app." : " The app could not start.")
+        // An error while drawing can repeat many times a second, so each is only logged and shown once.
+        if (!_seen.Add(e.Exception.GetType() + e.Exception.StackTrace)) return;
+        bool logged = Log(e.Exception), running = MainWindow?.IsLoaded == true;
+        MessageBox.Show("Something went wrong." + (running ? " You can carry on, but if it keeps happening, reopen the app." : " The app could not start.")
                 + (logged ? "\n\nThe details are in errors.log, in the data folder." : ""), "Sonar simulation", MessageBoxButton.OK, MessageBoxImage.Error);
         if (!running) Shutdown(1);
     }
