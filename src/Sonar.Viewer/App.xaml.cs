@@ -8,6 +8,7 @@ namespace Sonar.Viewer;
 public partial class App : Application
 {
     private readonly HashSet<string> _seen = [];
+    private bool _showing;
 
     protected override void OnStartup(StartupEventArgs e)
     {
@@ -22,10 +23,16 @@ public partial class App : Application
     {
         e.Handled = true;
         // An error while drawing can repeat many times a second, so each is only logged and shown once.
-        if (!_seen.Add(e.Exception.GetType() + e.Exception.StackTrace)) return;
+        string where = e.Exception.StackTrace?.Split('\n')[0] ?? "";
+        if (!_seen.Add(e.Exception.GetType() + where)) return;
         bool logged = Log(e.Exception), running = MainWindow?.IsLoaded == true;
-        MessageBox.Show("Something went wrong." + (running ? " You can carry on, but if it keeps happening, reopen the app." : " The app could not start.")
+        if (!_showing) // the app keeps running behind a message, so another error can arrive
+        {
+            _showing = true;
+            MessageBox.Show("Something went wrong." + (running ? " You can carry on, but if it keeps happening, reopen the app." : " The app could not start.")
                 + (logged ? "\n\nThe details are in errors.log, in the data folder." : ""), "Sonar simulation", MessageBoxButton.OK, MessageBoxImage.Error);
+            _showing = false;
+        }
         if (!running) Shutdown(1);
     }
 
