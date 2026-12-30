@@ -1,0 +1,11 @@
+<Application x:Class="Sonar.Viewer.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ThemeMode="Dark" StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="SubmarineBrush" Color="#5CC8FF" />
+        <SolidColorBrush x:Key="ActualBrush" Color="#5BE37D" />
+        <SolidColorBrush x:Key="EstimateBrush" Color="#FFB84D" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#A9B8AF" />
+    </Application.Resources>
+</Application>

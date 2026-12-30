@@ -1,0 +1,23 @@
+<Window x:Class="Sonar.Viewer.NewScenariosWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="New scenarios" Width="440" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner">
+    <StackPanel Margin="20">
+        <TextBlock Text="How many" Margin="0,0,0,4" />
+        <ComboBox x:Name="CountBox" SelectedIndex="1" AutomationProperties.Name="How many">
+            <ComboBoxItem Tag="1" />
+            <ComboBoxItem Tag="3" />
+            <ComboBoxItem Tag="6" />
+            <ComboBoxItem Tag="9" />
+        </ComboBox>
+        <RadioButton x:Name="AddButton" Content="Add to the existing scenarios" IsChecked="True" Margin="0,16,0,0" />
+        <RadioButton x:Name="ReplaceButton" Content="Replace the existing scenarios, except any you made yourself" />
+        <TextBlock TextWrapping="Wrap" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0"
+                   Text="The current set is kept as scenarios.previous.json, overwriting any earlier copy. The tracker then runs on the new scenarios." />
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Create" IsDefault="True" Click="Create_Click" Margin="0,0,8,0" />
+            <Button Content="Cancel" IsCancel="True" />
+        </StackPanel>
+    </StackPanel>
+</Window>

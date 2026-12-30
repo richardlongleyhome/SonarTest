@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Sonar.Core/Sonar.Core.csproj" />
+    <Project Path="src/Sonar.Runner/Sonar.Runner.csproj" />
+    <Project Path="src/Sonar.Viewer/Sonar.Viewer.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Sonar.Tests/Sonar.Tests.csproj" />
+  </Folder>
+</Solution>

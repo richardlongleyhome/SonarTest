@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+/app/
+/app-new/
+TestResults/
+
+# Editor and personal settings
+.vs/
+.vscode/
+*.user
+
+# Data that can be rebuilt, and local backups. The scenario set itself is kept.
+/data/*
+!/data/scenarios.json
