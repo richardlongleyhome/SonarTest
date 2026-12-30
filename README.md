@@ -2,6 +2,8 @@
 
 Estimates a ship's track from noisy sonar bearings alone (bearings-only target motion analysis).
 
+What was asked for, and the decisions made, are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
+
 - `src/Sonar.Core` - vessel movement, scenarios, sonar readings, solvability analysis
 - `src/Sonar.Core/Tracking` - the tracking algorithm, its scoring and its self-tuning
 - `src/Sonar.Viewer` - the desktop app: radar display, filters, new scenarios, retuning
