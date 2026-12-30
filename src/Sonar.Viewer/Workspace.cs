@@ -24,5 +24,6 @@ public sealed class Workspace
     public string Settings => Path.Combine(_folder, "settings.json");
     public string PreviousSettings => Path.Combine(_folder, "settings.previous.json");
     public string TuningLog => Settings + ".log";
+    public string ErrorLog => Path.Combine(_folder, "errors.log");
     public string Results => Path.Combine(_folder, "results.cache.json");
 }

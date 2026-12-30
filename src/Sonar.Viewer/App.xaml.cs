@@ -1,13 +1,41 @@
-﻿using System.Configuration;
-using System.Data;
+using System.IO;
 using System.Windows;
+using System.Windows.Threading;
 
 namespace Sonar.Viewer;
 
-/// <summary>
-/// Interaction logic for App.xaml
-/// </summary>
+/// <summary>Starts the app, and deals with any error that nothing else has handled.</summary>
 public partial class App : Application
 {
-}
+    private readonly HashSet<string> _shown = [];
 
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        DispatcherUnhandledException += OnUnhandled;
+        // These two cannot be recovered from here, but the log will say what happened.
+        AppDomain.CurrentDomain.UnhandledException += (_, x) => Log(x.ExceptionObject);
+        TaskScheduler.UnobservedTaskException += (_, x) => Log(x.Exception);
+        base.OnStartup(e);
+    }
+
+    private void OnUnhandled(object sender, DispatcherUnhandledExceptionEventArgs e)
+    {
+        bool logged = Log(e.Exception), running = MainWindow?.IsLoaded == true;
+        e.Handled = true;
+        // An error while drawing can repeat many times a second, so each is only shown once.
+        if (_shown.Add(e.Exception.GetType() + e.Exception.StackTrace))
+            MessageBox.Show("Something went wrong." + (running ? " You can carry on, but if it keeps happening, reopen the app." : " The app could not start.")
+                + (logged ? "\n\nThe details are in errors.log, in the data folder." : ""), "Sonar simulation", MessageBoxButton.OK, MessageBoxImage.Error);
+        if (!running) Shutdown(1);
+    }
+
+    private static bool Log(object error)
+    {
+        try
+        {
+            File.AppendAllText(new Workspace().ErrorLog, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss} {error}{Environment.NewLine}{Environment.NewLine}");
+            return true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { return false; } // nowhere left to report it
+    }
+}

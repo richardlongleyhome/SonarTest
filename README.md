@@ -10,6 +10,7 @@ Estimates a ship's track from noisy sonar bearings alone (bearings-only target m
 - `data/scenarios.json` - the generated scenario set
 - `data/settings.json` - what the algorithm has learned (delete it to return to the defaults)
 - `data/settings.json.log` - every tuning change tried, and whether it was kept
+- `data/errors.log` - details of any unexpected error in the viewer
 
 ## Viewer
 
