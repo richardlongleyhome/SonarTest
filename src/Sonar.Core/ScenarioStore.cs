@@ -14,8 +14,11 @@ public static class ScenarioStore
     public static List<Scenario> Load(string path)
     {
         using FileStream file = File.OpenRead(path);
-        return JsonSerializer.Deserialize<List<Scenario>>(file, Options)
-            ?? throw new InvalidDataException($"{path} contains no scenarios.");
+        List<Scenario>? scenarios = JsonSerializer.Deserialize<List<Scenario>>(file, Options);
+        // Incomplete entries would only fail later, once the set had been accepted as good.
+        if (scenarios is null || scenarios.Any(s => s is not { Ship.Orders: not null, Submarine.Orders: not null, MeasuredBearings: not null }))
+            throw new InvalidDataException($"{Path.GetFileName(path)} is incomplete.");
+        return scenarios;
     }
 
     public static void Save(string path, IReadOnlyList<Scenario> scenarios) => SafeFile.Replace(path, temporary =>

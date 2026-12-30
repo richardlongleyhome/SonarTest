@@ -16,6 +16,7 @@ public sealed class ScenarioLibraryTests : IDisposable
     [Theory]
     [InlineData("""[{"id":"S0001","name":"cut sho""")]
     [InlineData("null")]
+    [InlineData("[null]")]
     [InlineData("")]
     public void A_file_that_cannot_be_read_is_never_overwritten(string damaged)
     {
