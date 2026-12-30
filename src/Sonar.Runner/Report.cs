@@ -14,27 +14,27 @@ internal static class Report
         Dictionary<string, Result> before = results.Where(r => r.Scenario.SubmarineMovement == baseline).ToDictionary(r => r.Scenario.MatchGroup!);
         Console.WriteLine($"{before.Count} ship tracks, each run with every submarine movement");
         Console.WriteLine();
-        Console.WriteLine($"{"Submarine",-12}{"Confident",10}{"of those good",15}{"Median claim",14}{"Good",7}{"Mean error",12}{"In interval",13}{"Best possible",15}");
+        Console.WriteLine($"{"Submarine",-12}{"Sure of position",18}{"of those right",16}{"Median range claim",20}{"Good position",15}{"Good track",12}{"Mean track error",18}{"In interval",13}{"Best possible",15}");
         foreach (var g in results.GroupBy(r => r.Scenario.SubmarineMovement))
         {
-            Result[] all = g.ToArray(), sure = all.Where(r => r.Estimate.IsConfident).ToArray();
-            Console.WriteLine($"{g.Key,-12}{Share(all, r => r.Estimate.IsConfident),9:0}%{Share(sure, IsGood),14:0}%{Median(all, r => r.Estimate.UncertaintyPercent),12:0.0}%" +
-                $"{Share(all, IsGood),7:0}%{all.Average(Capped),11:0.0}%{Share(all, r => r.RangeInsideInterval),12:0}%{Median(all, r => r.Scenario.BestCaseRangeErrorPercent),14:0.0}%");
+            Result[] all = g.ToArray(), sure = all.Where(IsSure).ToArray();
+            Console.WriteLine($"{g.Key,-12}{Share(all, IsSure),17:0}%{Share(sure, r => r.Position.IsGood),15:0}%{Median(all, r => r.Estimate.UncertaintyPercent),19:0.0}%" +
+                $"{Share(all, r => r.Position.IsGood),14:0}%{Share(all, r => r.IsTrackGood),11:0}%{all.Average(Capped),17:0.0}%{Share(all, r => r.RangeInsideInterval),12:0}%{Median(all, r => r.Scenario.BestCaseRangeErrorPercent),14:0.0}%");
         }
 
         Console.WriteLine();
         Console.WriteLine($"Same track compared with {baseline}:");
-        Console.WriteLine($"{"Submarine",-12}{"More confident",15}{"More accurate",15}{"Change in error (standard error)",36}{"Poor to good",14}{"Good to poor",14}");
+        Console.WriteLine($"{"Submarine",-12}{"Surer of position",19}{"Better track",14}{"Change in track error (standard error)",40}{"Position fixed",16}{"Position lost",15}");
         foreach (var g in results.Where(r => r.Scenario.SubmarineMovement != baseline).GroupBy(r => r.Scenario.SubmarineMovement))
         {
             var pairs = g.Select(r => (Now: r, Was: before[r.Scenario.MatchGroup!])).ToArray();
             double[] change = pairs.Select(p => Capped(p.Now) - Capped(p.Was)).ToArray();
             double mean = change.Average(), error = Math.Sqrt(change.Average(c => (c - mean) * (c - mean)) / change.Length);
-            Console.WriteLine($"{g.Key,-12}{Share(pairs, p => p.Now.Estimate.UncertaintyPercent < p.Was.Estimate.UncertaintyPercent),14:0}%{Share(change, c => c < 0),14:0}%" +
-                $"{$"{mean:+0.0;-0.0} ({error:0.0})",36}{pairs.Count(p => IsGood(p.Now) && !IsGood(p.Was)),14}{pairs.Count(p => !IsGood(p.Now) && IsGood(p.Was)),14}");
+            Console.WriteLine($"{g.Key,-12}{Share(pairs, p => p.Now.Estimate.PositionConfidence > p.Was.Estimate.PositionConfidence),18:0}%{Share(change, c => c < 0),13:0}%" +
+                $"{$"{mean:+0.0;-0.0} ({error:0.0})",40}{pairs.Count(p => p.Now.Position.IsGood && !p.Was.Position.IsGood),16}{pairs.Count(p => !p.Now.Position.IsGood && p.Was.Position.IsGood),15}");
         }
 
-        static bool IsGood(Result r) => r.IsTrackGood;
+        static bool IsSure(Result r) => r.Estimate.PositionConfidence >= .5;
         static double Capped(Result r) => Math.Min(r.TrackErrorPercent, Evaluator.ErrorCap);
         static double Share<T>(T[] items, Func<T, bool> test) => items.Length == 0 ? 0 : 100.0 * items.Count(test) / items.Length;
         static double Median(Result[] items, Func<Result, double> value) => items.Select(value).Order().ElementAt(items.Length / 2);
@@ -46,8 +46,6 @@ internal static class Report
         Table("By solvability", r => r.Scenario.Solvability.ToString());
         Table("By ship movement", r => r.Scenario.ShipMovement);
         Table("By submarine movement", r => r.Scenario.SubmarineMovement);
-        Table("By tracker confidence", r => r.Estimate.IsConfident ? "confident" : "uncertain");
-
         Claims("Position", r => r.Estimate.PositionConfidence, r => r.Position.IsGood);
         Claims("Track", r => r.Estimate.TrackConfidence, r => r.IsTrackGood);
 

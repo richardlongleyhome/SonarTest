@@ -13,7 +13,6 @@ public sealed record TrackEstimate(ShipMotion Motion, double FinalRange, double 
     public double UncertaintyPercent => 50 * (RangeHigh - RangeLow) / FinalRange;
     /// <summary>Never certain while an opposite course remains believable.</summary>
     public bool IsDirectionCertain => CourseConfidence >= .8 && RivalCourse is null;
-    public bool IsConfident => UncertaintyPercent < 20;
 }
 
 /// <summary>

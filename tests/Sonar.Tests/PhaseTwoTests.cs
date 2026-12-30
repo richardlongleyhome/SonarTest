@@ -66,7 +66,7 @@ public class PhaseTwoTests
     public void Admits_uncertainty_when_the_submarine_never_manoeuvres()
     {
         TrackingInput input = Input(new VesselPlan(2000, 8000, 110, 8, .1, []), new VesselPlan(0, 0, 60, 5, .05, []), 1);
-        Assert.False(new Tracker(new TrackerSettings()).Estimate(input).IsConfident);
+        Assert.True(new Tracker(new TrackerSettings()).Estimate(input).UncertaintyPercent > 20);
     }
 
     [Fact]
