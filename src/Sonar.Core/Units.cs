@@ -10,6 +10,8 @@ public static class Units
 
     public static double KnotsToMs(double knots) => knots * MetresPerSecondPerKnot;
     public static double MsToKnots(double ms) => ms / MetresPerSecondPerKnot;
+    /// <summary>Minutes and seconds, for example 12:05.</summary>
+    public static string Clock(int seconds) => $"{seconds / 60}:{Math.Abs(seconds % 60):00}";
     public static double ToRadians(double degrees) => degrees * Math.PI / 180;
     public static double ToDegrees(double radians) => radians * 180 / Math.PI;
 

@@ -55,9 +55,7 @@ public static class ScenarioGenerator
             double range = Movements.Pick(r, startRange.Min, startRange.Max);
 
             VesselPlan sub = CreatePlan(r, subMove, 0, 0, bearing, duration, Movements.SubmarineAcceleration, Movements.Pick);
-            VesselPlan ship = CreatePlan(r, shipMove,
-                range * Math.Sin(Units.ToRadians(bearing)), range * Math.Cos(Units.ToRadians(bearing)),
-                bearing + 180, duration, Movements.Pick(r, Movements.MinShipAcceleration, Movements.MaxShipAcceleration), Movements.ShipKnots);
+            VesselPlan ship = CreateShip(r, shipMove, range, bearing, duration);
             if (!OrdersFit(sub, duration, SettlingSeconds) || !OrdersFit(ship, duration)) continue;
 
             VesselState[] subTrack = VesselSimulator.Run(sub, duration);
@@ -97,9 +95,7 @@ public static class ScenarioGenerator
         {
             int duration = r.Next(20, 41) * 60, interval = r.Next(5, 11);
             double bearing = r.NextDouble() * 360, range = Movements.Pick(r, startRange.Min, startRange.Max);
-            VesselPlan ship = CreatePlan(r, shipMove,
-                range * Math.Sin(Units.ToRadians(bearing)), range * Math.Cos(Units.ToRadians(bearing)),
-                bearing + 180, duration, Movements.Pick(r, Movements.MinShipAcceleration, Movements.MaxShipAcceleration), Movements.ShipKnots);
+            VesselPlan ship = CreateShip(r, shipMove, range, bearing, duration);
             double subHeading = r.NextDouble() * 360, subSpeed = Units.KnotsToMs(Movements.Pick(r, 5, 10));
             VesselPlan[] subs = subMoves.Select(m =>
                 new VesselPlan(0, 0, subHeading, subSpeed, Movements.SubmarineAcceleration, m.Orders(r, duration, subSpeed, subHeading - bearing))).ToArray();
@@ -147,6 +143,10 @@ public static class ScenarioGenerator
             BestCaseRangeErrorPercent = best,
         };
     }
+
+    private static VesselPlan CreateShip(Random r, Movement move, double range, double bearing, int duration) => CreatePlan(r, move,
+        range * Math.Sin(Units.ToRadians(bearing)), range * Math.Cos(Units.ToRadians(bearing)), bearing + 180, duration,
+        Movements.Pick(r, Movements.MinShipAcceleration, Movements.MaxShipAcceleration), Movements.ShipKnots);
 
     private static VesselPlan CreatePlan(
         Random r, Movement move, double x, double y, double bearingToOther, int duration, double acceleration,

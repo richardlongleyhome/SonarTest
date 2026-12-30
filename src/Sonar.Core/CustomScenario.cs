@@ -65,10 +65,10 @@ public static class CustomScenario
         int free = 0;
         foreach (Change c in draft.Changes.OrderBy(c => c.Start))
         {
-            string at = Clock(c.Start);
+            string at = Units.Clock(c.Start);
             if (c.Start < 0 || c.Length < 1) return $"The change at {at} must take at least a second.";
-            if (c.Start < free) return $"The change at {at} starts before the one before it has finished, at {Clock(free)}.";
-            if (c.End > duration) return $"The change at {at} would finish at {Clock(c.End)}, after tracking ends.";
+            if (c.Start < free) return $"The change at {at} starts before the one before it has finished, at {Units.Clock(free)}.";
+            if (c.End > duration) return $"The change at {at} would finish at {Units.Clock(c.End)}, after tracking ends.";
             if (c.NewHeading is null && c.NewKnots is null) return $"The change at {at} needs a new heading or speed.";
             if (c.NewHeading is { } h && TurnDegrees(heading, h, c.Side) == 0) return $"At {at} it is already heading {h:000}°.";
             if (c.NewKnots is { } k && k == knots) return $"At {at} it is already doing {k:0.#} knots.";
@@ -95,7 +95,7 @@ public static class CustomScenario
         VesselState[] sub = VesselSimulator.Run(Plan(submarine), duration), other = VesselSimulator.Run(ShipPlan(ship, distance, bearing), duration);
         for (int t = 0; t <= duration; t++)
             if (Units.Distance(sub[t].X, sub[t].Y, other[t].X, other[t].Y) < ClosestApproach)
-                return $"The vessels come within {ClosestApproach:0} m of each other at {Clock(t)}.";
+                return $"The vessels come within {ClosestApproach:0} m of each other at {Units.Clock(t)}.";
         return null;
     }
 
@@ -112,9 +112,9 @@ public static class CustomScenario
         {
             double fastest = Math.Max(speed, o.NewSpeed ?? speed);
             if (o.TurnDegrees != 0 && fastest / Units.ToRadians(o.TurnRate) < limits.MinTurnRadius)
-                warnings.Add($"The turn at {Clock((int)o.Time)} is tighter than a frigate can make. Allow about {Math.Ceiling(Units.ToRadians(Math.Abs(o.TurnDegrees)) * limits.MinTurnRadius / fastest / 10) * 10:0} seconds.");
+                warnings.Add($"The turn at {Units.Clock((int)o.Time)} is tighter than a frigate can make. Allow about {Math.Ceiling(Units.ToRadians(Math.Abs(o.TurnDegrees)) * limits.MinTurnRadius / fastest / 10) * 10:0} seconds.");
             if (o.Acceleration > Movements.MaxShipAcceleration)
-                warnings.Add($"The speed change at {Clock((int)o.Time)} is quicker than a frigate can manage. Allow about {Math.Ceiling(Math.Abs(o.NewSpeed!.Value - speed) / Movements.MaxShipAcceleration / 10) * 10:0} seconds.");
+                warnings.Add($"The speed change at {Units.Clock((int)o.Time)} is quicker than a frigate can manage. Allow about {Math.Ceiling(Math.Abs(o.NewSpeed!.Value - speed) / Movements.MaxShipAcceleration / 10) * 10:0} seconds.");
             speed = o.NewSpeed ?? speed;
         }
         return warnings;
@@ -139,6 +139,4 @@ public static class CustomScenario
 
     public static VesselPlan ShipPlan(VesselDraft ship, double distance, double bearing) =>
         Plan(ship, distance * Math.Sin(Units.ToRadians(bearing)), distance * Math.Cos(Units.ToRadians(bearing)));
-
-    public static string Clock(int seconds) => $"{seconds / 60}:{Math.Abs(seconds % 60):00}";
 }

@@ -18,14 +18,9 @@ public static class ScenarioStore
             ?? throw new InvalidDataException($"{path} contains no scenarios.");
     }
 
-    /// <summary>Writes to a temporary file first, so a failure cannot damage an existing set.</summary>
-    public static void Save(string path, IReadOnlyList<Scenario> scenarios)
+    public static void Save(string path, IReadOnlyList<Scenario> scenarios) => SafeFile.Replace(path, temporary =>
     {
-        string full = Path.GetFullPath(path);
-        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        string temporary = full + ".tmp";
-        using (FileStream file = File.Create(temporary))
-            JsonSerializer.Serialize(file, scenarios, Options);
-        File.Move(temporary, full, overwrite: true);
-    }
+        using FileStream file = File.Create(temporary);
+        JsonSerializer.Serialize(file, scenarios, Options);
+    });
 }

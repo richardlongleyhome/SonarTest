@@ -19,8 +19,7 @@ public static class LiveEstimates
         times.RemoveAll(t => input.Observations.TakeWhile(o => o.Time <= t).Count() < Tracker.FewestReadings);
 
         var estimates = new TimedEstimate[times.Count];
-        var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 2), CancellationToken = cancel };
-        Parallel.For(0, times.Count, options, i =>
+        Parallel.For(0, times.Count, Workers.Options(cancel), i =>
         {
             Observation[] heard = input.Observations.TakeWhile(o => o.Time <= times[i]).ToArray();
             estimates[i] = new TimedEstimate(times[i], tracker.Estimate(input with { Observations = heard }));

@@ -61,11 +61,6 @@ public sealed record TrackerSettings
         ? JsonSerializer.Deserialize<TrackerSettings>(File.ReadAllText(path), Options) ?? new()
         : new();
 
-    public void Save(string path)
-    {
-        string full = Path.GetFullPath(path);
-        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
-        File.WriteAllText(full + ".tmp", JsonSerializer.Serialize(this, Options));
-        File.Move(full + ".tmp", full, overwrite: true);
-    }
+    public void Save(string path) =>
+        SafeFile.Replace(path, temporary => File.WriteAllText(temporary, JsonSerializer.Serialize(this, Options)));
 }

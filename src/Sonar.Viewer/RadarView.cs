@@ -173,7 +173,7 @@ public sealed class RadarView : FrameworkElement
         {
             Point p = At(change.X, change.Y);
             dc.DrawEllipse(Text, null, p, 3, 3);
-            dc.DrawText(Label(CustomScenario.Clock(when)), new Point(p.X + 6, p.Y - 16));
+            dc.DrawText(Label(Units.Clock(when)), new Point(p.X + 6, p.Y - 16));
         }
         dc.DrawGeometry(Submarine, null, Shape(subPoint, 9, sub.Heading, sub.Heading + 140, sub.Heading + 220)); // points along its course
         dc.Pop();

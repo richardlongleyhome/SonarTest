@@ -29,9 +29,7 @@ public static class Evaluator
     {
         var tracker = new Tracker(settings);
         var results = new Result[scenarios.Count];
-        // Two cores are left free so the computer stays usable.
-        var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 2), CancellationToken = cancel };
-        Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(Enumerable.Range(0, scenarios.Count).ToList(), true), options,
+        Parallel.ForEach(System.Collections.Concurrent.Partitioner.Create(Enumerable.Range(0, scenarios.Count).ToList(), true), Workers.Options(cancel),
             i =>
             {
                 results[i] = Evaluate(scenarios[i], tracker, diagnose);
@@ -60,8 +58,7 @@ public static class Evaluator
         var tracker = new Tracker(settings);
         var jobs = scenarios.SelectMany(s => fractions.Select(f => (Scenario: s, Fraction: f))).ToList();
         var judged = new Judged[jobs.Count];
-        var options = new ParallelOptions { MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount - 2), CancellationToken = cancel };
-        Parallel.For(0, jobs.Count, options, i =>
+        Parallel.For(0, jobs.Count, Workers.Options(cancel), i =>
         {
             var (s, fraction) = jobs[i];
             TrackingInput input = s.ToTrackingInput();

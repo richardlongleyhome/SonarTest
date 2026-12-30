@@ -20,8 +20,7 @@ public static class ResultCache
     {
         var entries = results.Select(r => new Entry(r.Scenario.Id, Fingerprint(r.Scenario), r.Estimate, r.TrackErrorPercent,
             r.Position, r.RangeInsideInterval, r.IntervalStretch, r.Outcome)).ToList();
-        File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(new CacheFile(Build, settings, entries), Options));
-        File.Move(path + ".tmp", path, overwrite: true);
+        SafeFile.Replace(path, temporary => File.WriteAllText(temporary, JsonSerializer.Serialize(new CacheFile(Build, settings, entries), Options)));
     }
 
     public static List<Result> Load(string path, TrackerSettings settings, IReadOnlyList<Scenario> scenarios)

@@ -162,7 +162,7 @@ public partial class MainWindow : Window
 
     private void ShowReadings(EstimatedTrack? estimate, int t)
     {
-        ClockText.Text = $"{Clock(t)} / {Clock(_scene!.Scenario!.DurationSeconds)}";
+        ClockText.Text = $"{Units.Clock(t)} / {Units.Clock(_scene!.Scenario!.DurationSeconds)}";
         VesselState sub = _scene.Submarine[t], ship = _scene.Ship[t];
         double range = Units.Distance(sub.X, sub.Y, ship.X, ship.Y);
         bool showReal = ActualBox.IsChecked == true;
@@ -193,7 +193,7 @@ public partial class MainWindow : Window
         TrackEstimate e = estimate.Estimate;
         DirectionText.Text = DescribeDirection(e);
         double ratio = guess / e.FinalRange;
-        BeliefText.Text = $"The tracker thinks the range is {Km(e.RangeLow * ratio)} to {Km(e.RangeHigh * ratio)}, using bearings up to {Clock(estimate.Time)}. "
+        BeliefText.Text = $"The tracker thinks the range is {Km(e.RangeLow * ratio)} to {Km(e.RangeHigh * ratio)}, using bearings up to {Units.Clock(estimate.Time)}. "
             + $"With those it is {100 * e.PositionConfidence:0}% sure of the position then, and {100 * e.TrackConfidence:0}% sure of the track."
             + (_scene.Scenario!.CanHear(t) ? "" : " The sonar is settling after a turn, so there are no new bearings.");
     }
@@ -225,7 +225,6 @@ public partial class MainWindow : Window
     private static string Miss(bool good, string limit) => good ? "" : $" (limit {limit})";
 
     private static string Average(double[] sailed, int t) => t == 0 ? "-" : Knots(sailed[t] / t);
-    private static string Clock(int seconds) => $"{seconds / 60}:{seconds % 60:00}";
     private static string Km(double metres) => $"{metres / 1000:0.0} km";
     private static string Knots(double ms) => $"{Units.MsToKnots(ms):0.0} kn";
 

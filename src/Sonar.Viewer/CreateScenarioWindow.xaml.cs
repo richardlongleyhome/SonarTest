@@ -116,7 +116,7 @@ public partial class CreateScenarioWindow : Window
     }
 
     private List<ChangeRow> Rows() => Current.Changes.OrderBy(c => c.Start).Select(c => new ChangeRow(c,
-        $"{CustomScenario.Clock(c.Start)} to {CustomScenario.Clock(c.End)}: " + string.Join(" and ", new[]
+        $"{Units.Clock(c.Start)} to {Units.Clock(c.End)}: " + string.Join(" and ", new[]
         {
             c.NewHeading is { } h ? $"turn {(c.Side == TurnSide.Shortest ? "" : c.Side.ToString().ToLowerInvariant() + " ")}to {h:000}°" : null,
             c.NewKnots is { } k ? $"go to {k:0.#} knots" : null,
