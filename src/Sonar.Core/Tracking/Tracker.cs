@@ -156,6 +156,9 @@ public sealed class Tracker(TrackerSettings settings)
         }
     }
 
+    /// <summary>Two stretches that one ship may have sailed, meeting at Time.</summary>
+    private sealed record Join(Piece A, Piece B, double Time, double Cost);
+
     /// <summary>
     /// Joins an earlier stretch to a later one. A stretch alone often fits equally well near-and-slow or far-and-fast,
     /// so each is fitted at several assumed ranges. Only some pairs of ranges let one ship get from the first stretch
@@ -164,8 +167,16 @@ public sealed class Tracker(TrackerSettings settings)
     /// </summary>
     private List<Hypothesis> JoinedSeeds(Fitter whole, TrackingInput input)
     {
-        const int PairsKept = 16, FewestInPiece = 10, WidestGap = 2;
-        const double WorstFit = 1.6, JoinTolerance = .08; // a mismatch of 8% of the range costs one unit
+        const int PairsKept = 16;
+        List<Piece> pieces = FitPieces(input);
+        return Pair(pieces, input.Observations).OrderBy(p => p.Cost).Take(PairsKept).SelectMany(p => SeedsFrom(whole, input.Observations[0], p)).ToList();
+    }
+
+    /// <summary>Fits a straight track to each stretch at each assumed range, keeping those that fit.</summary>
+    private List<Piece> FitPieces(TrackingInput input)
+    {
+        const int FewestInPiece = 10;
+        const double WorstFit = 1.6;
         IReadOnlyList<Observation> all = input.Observations;
         var pieces = new List<Piece>();
         foreach (int length in (int[])[3, 4, 5, 6])
@@ -190,10 +201,17 @@ public sealed class Tracker(TrackerSettings settings)
                     pieces.Add(new Piece(from, from + length, start, end, m.StartX, m.StartY, m.Heading, m.Speed, best.Cost - fitter.Count));
                 }
             }
+        return pieces;
+    }
 
+    /// <summary>Every earlier stretch with every later one, and how believable it is that one ship sailed both.</summary>
+    private List<Join> Pair(List<Piece> pieces, IReadOnlyList<Observation> all)
+    {
+        const int WidestGap = 2;
+        const double JoinTolerance = .08; // a mismatch of 8% of the range costs one unit
         // The submarine's position at every twentieth of the run, which is where joins can fall.
         Observation[] places = Enumerable.Range(0, 21).Select(i => all.MinBy(o => Math.Abs(o.Time - i * all[^1].Time / 20))).ToArray();
-        var pairs = new List<(Piece A, Piece B, double Time, double Cost)>();
+        var pairs = new List<Join>();
         foreach (Piece a in pieces)
             foreach (Piece b in pieces)
             {
@@ -207,40 +225,42 @@ public sealed class Tracker(TrackerSettings settings)
                 double change = Math.Log(b.Speed / a.Speed) / settings.SpeedChangeSpread;
                 // Pairs that explain more of the run are worth more.
                 int covered = a.To - a.From + b.To - b.From;
-                pairs.Add((a, b, time, a.Cost + b.Cost + jump * jump + change * change - 3 * covered));
+                pairs.Add(new Join(a, b, time, a.Cost + b.Cost + jump * jump + change * change - 3 * covered));
             }
+        return pairs;
+    }
 
+    /// <summary>Starting points for the whole track: the two stretches joined by a turn, with or without a further turn before or after.</summary>
+    private static List<Hypothesis> SeedsFrom(Fitter whole, Observation first, Join join)
+    {
+        var (a, b, time, _) = join;
         var seeds = new List<Hypothesis>();
-        Observation first = all[0];
-        foreach (var (a, b, time, _) in pairs.OrderBy(p => p.Cost).Take(PairsKept))
+        var (x, y) = a.At(0);
+        double turn = Units.Wrap180(b.Heading - a.Heading);
+        double[] start =
+        [
+            whole.BearingU(Units.Bearing(first.SubX, first.SubY, x, y)),
+            whole.RangeU(Math.Max(500, Units.Distance(first.SubX, first.SubY, x, y))),
+            whole.HeadingU(a.Heading), whole.SpeedU(a.Speed), whole.TimeU(time), whole.TurnU(turn), 0,
+        ];
+        seeds.Add(new Hypothesis([ManoeuvreKind.Turn], start));
+        seeds.Add(new Hypothesis([ManoeuvreKind.TurnAndSpeed], [.. start, whole.RatioU(b.Speed / a.Speed)]));
+        // The first or last part of the run may need a further turn.
+        foreach (double extra in (double[])[-60, 60])
         {
-            var (x, y) = a.At(0);
-            double turn = Units.Wrap180(b.Heading - a.Heading);
-            double[] start =
-            [
-                whole.BearingU(Units.Bearing(first.SubX, first.SubY, x, y)),
-                whole.RangeU(Math.Max(500, Units.Distance(first.SubX, first.SubY, x, y))),
-                whole.HeadingU(a.Heading), whole.SpeedU(a.Speed), whole.TimeU(time), whole.TurnU(turn), 0,
-            ];
-            seeds.Add(new Hypothesis([ManoeuvreKind.Turn], start));
-            seeds.Add(new Hypothesis([ManoeuvreKind.TurnAndSpeed], [.. start, whole.RatioU(b.Speed / a.Speed)]));
-            // The first or last part of the run may need a further turn.
-            foreach (double extra in (double[])[-60, 60])
+            if (a.From > 0)
             {
-                if (a.From > 0)
-                {
-                    double heading = a.Heading - extra, h = Units.ToRadians(heading), run = a.Speed * a.Start;
-                    double sx = a.X - run * Math.Sin(h), sy = a.Y - run * Math.Cos(h);
-                    seeds.Add(new Hypothesis([ManoeuvreKind.Turn, ManoeuvreKind.Turn],
-                    [
-                        whole.BearingU(Units.Bearing(first.SubX, first.SubY, sx, sy)),
-                        whole.RangeU(Math.Max(500, Units.Distance(first.SubX, first.SubY, sx, sy))),
-                        whole.HeadingU(heading), whole.SpeedU(a.Speed), whole.TimeU(a.Start), whole.TurnU(extra), 0, .. start[4..],
-                    ]));
-                }
-                if (b.To < 10)
-                    seeds.Add(new Hypothesis([ManoeuvreKind.Turn, ManoeuvreKind.Turn], [.. start, whole.TimeU(b.End), whole.TurnU(extra), 0]));
+                double heading = a.Heading - extra, h = Units.ToRadians(heading), run = a.Speed * a.Start;
+                double sx = a.X - run * Math.Sin(h), sy = a.Y - run * Math.Cos(h);
+                seeds.Add(new Hypothesis([ManoeuvreKind.Turn, ManoeuvreKind.Turn],
+                [
+                    whole.BearingU(Units.Bearing(first.SubX, first.SubY, sx, sy)),
+                    whole.RangeU(Math.Max(500, Units.Distance(first.SubX, first.SubY, sx, sy))),
+                    whole.HeadingU(heading), whole.SpeedU(a.Speed), whole.TimeU(a.Start), whole.TurnU(extra), 0, .. start[4..],
+                ]));
             }
+            if (b.To < 10)
+                seeds.Add(new Hypothesis([ManoeuvreKind.Turn, ManoeuvreKind.Turn], [.. start, whole.TimeU(b.End), whole.TurnU(extra), 0]));
         }
         return seeds;
     }
