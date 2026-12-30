@@ -62,6 +62,8 @@ as small as possible."
 | 4.3 | Judge where the ship ends up separately from how well the track matches | Done | Position: range within 15%, course within 20° and speed within 20%, all at once. Track: average error under 15% of range. |
 | 4.4 | Give a track confidence and a position confidence | Done | Corrected using training scenarios, then checked on held-back ones: the stated and actual success rates are close, erring towards caution. |
 | 4.5 | Choose the answer by expected final position | Tried, not adopted | Five versions tested. The best on training scenarios fixed 21 and broke 17, no better than chance. |
+| 4.6 | Make the tracker readier to believe in speed changes | Tried, not adopted | Seven versions tested on training scenarios. The best halved the charge for a speed change, from 6 to 3. On 1,411 scenarios not used to choose it, it fixed 16 positions and broke 15, no better than chance. |
+| 4.7 | Find out whether wrong answers come from a poor search | Done | Mostly not. Of 551 wrong final positions in 891 new scenarios, the real track scored clearly better than the answer given in only 24. In the rest, the wrong track scored about as well or better. |
 
 ## Phase 5 – create your own scenario
 
@@ -105,12 +107,11 @@ These weren't specified. Each can be revisited.
 
 ## Known limits
 
-- A ship that changes speed is often mistaken for one at a steady speed.
+- A ship that changes speed is often mistaken for one at a steady speed. Making speed changes easier to believe didn't fix this (see 4.6).
 - Creating a scenario has to wait until any tracking in progress has finished.
 - A hand-made scenario can't yet be edited, or deleted once kept.
 
 ## Proposed next
 
-- Test making the tracker readier to believe in speed changes.
 - Test removing full circles from the tracker's search.
 - Allow a scenario to be created while others are still being tracked.
