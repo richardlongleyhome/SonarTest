@@ -17,9 +17,16 @@ public class ResultTests
         Result r = Results[0];
         var exact = new ResultFilter
         {
-            ShipMovement = s.ShipMovement, SubmarineMovement = s.SubmarineMovement, PositionConfidence = ResultFilter.LevelOf(r.Estimate.PositionConfidence), TrackConfidence = ResultFilter.LevelOf(r.Estimate.TrackConfidence),
+            ShipMovement = s.ShipMovement,
+            SubmarineMovement = s.SubmarineMovement,
+            PositionConfidence = ResultFilter.LevelOf(r.Estimate.PositionConfidence),
+            TrackConfidence = ResultFilter.LevelOf(r.Estimate.TrackConfidence),
             Position = r.Position.IsGood ? PositionResult.Good : PositionResult.Poor,
-            Outcome = r.Outcome, Solvability = s.Solvability, BearingSigma = s.BearingSigma, Purpose = s.Purpose, Text = "FRIGATE close",
+            Outcome = r.Outcome,
+            Solvability = s.Solvability,
+            BearingSigma = s.BearingSigma,
+            Purpose = s.Purpose,
+            Text = "FRIGATE close",
         };
         Assert.True(new ResultFilter().Matches(s, null));
         Assert.True(exact.Matches(s, r));

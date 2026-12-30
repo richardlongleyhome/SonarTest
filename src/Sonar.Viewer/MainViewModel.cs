@@ -89,11 +89,18 @@ public sealed class MainViewModel : Observable
 
     private ResultFilter Filter => new()
     {
-        ShipMovement = (string?)_ship.Value, SubmarineMovement = (string?)_submarine.Value,
-        PositionConfidence = (ConfidenceLevel?)_positionConfidence.Value, TrackConfidence = (ConfidenceLevel?)_trackConfidence.Value,
-        Position = (PositionResult?)_position.Value, Outcome = (Outcome?)_outcome.Value,
-        Solvability = (Solvability?)_solvability.Value, BearingSigma = (double?)_bearingError.Value,
-        DirectionCertain = (bool?)_direction.Value, Purpose = (Purpose?)_purpose.Value, MatchGroup = _matchGroup, Text = _searchText,
+        ShipMovement = (string?)_ship.Value,
+        SubmarineMovement = (string?)_submarine.Value,
+        PositionConfidence = (ConfidenceLevel?)_positionConfidence.Value,
+        TrackConfidence = (ConfidenceLevel?)_trackConfidence.Value,
+        Position = (PositionResult?)_position.Value,
+        Outcome = (Outcome?)_outcome.Value,
+        Solvability = (Solvability?)_solvability.Value,
+        BearingSigma = (double?)_bearingError.Value,
+        DirectionCertain = (bool?)_direction.Value,
+        Purpose = (Purpose?)_purpose.Value,
+        MatchGroup = _matchGroup,
+        Text = _searchText,
     };
 
     public void ClearFilters()
