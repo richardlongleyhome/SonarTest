@@ -2,6 +2,8 @@
 
 Estimates a ship's track from noisy sonar bearings alone (bearings-only target motion analysis).
 
+Based on a real problem from the early 1990s, when the computing power and knowledge available weren't enough to solve it well.
+
 What was asked for, and the decisions made, are in [docs/REQUIREMENTS.md](docs/REQUIREMENTS.md).
 
 - `src/Sonar.Core` - vessel movement, scenarios, sonar readings, solvability analysis
